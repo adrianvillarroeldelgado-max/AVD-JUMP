@@ -72,6 +72,7 @@ data class Jump(
         put("flightMs", flightMs); put("heightCm", heightCm); put("fps", fps); put("notes", notes)
         contactMs?.let { put("contactMs", it) }
         rsi?.let { put("rsi", it) }
+        put("rsiF", 1)
         boxCm?.let { put("boxCm", it) }
         massKg?.let { put("massKg", it) }
         powerW?.let { put("powerW", it) }
@@ -96,7 +97,25 @@ data class Jump(
             return (0 until a.length()).map { a.optDouble(it) }
         }
 
-        fun fromJson(o: JSONObject) = Jump(
+        /**
+         * RSI con la fórmula vuelo / contacto. Los saltos guardados antes de la 1.6.15 (sin "rsiF") tenían
+         * altura / contacto: se recalcula con sus tiempos (en saltos repetidos, con la altura y el contacto de cada salto).
+         */
+        private fun rsiFlight(j: Jump): Double? {
+            if (j.rsi == null) return null
+            if (j.test.isRepeated && j.reps.size >= 2 && j.repContacts.isNotEmpty()) {
+                val fl = j.reps.map { kotlin.math.sqrt(8 * (it / 100.0) / Calc.G) }
+                val r = fl.drop(1).zip(j.repContacts).filter { it.second > 0 }.map { (f, c) -> f / (c / 1000.0) }
+                if (r.isEmpty()) return j.rsi
+                return if (j.test == TestType.RJ105) r.sortedDescending().take(5).average() else r.average()
+            }
+            val c = j.contactMs ?: return j.rsi
+            return if (c > 0 && j.flightMs > 0) j.flightMs / c else j.rsi
+        }
+
+        fun fromJson(o: JSONObject): Jump = parse(o).let { j -> if (o.has("rsiF")) j else j.copy(rsi = rsiFlight(j)) }
+
+        private fun parse(o: JSONObject) = Jump(
             id = o.optLong("id"),
             date = o.optString("date"),
             athlete = o.optString("athlete"),
@@ -155,8 +174,11 @@ object Calc {
     /** Potencia pico estimada (Sayers et al. 1999), en W. */
     fun sayersPower(heightCm: Double, massKg: Double) = 60.7 * heightCm + 45.3 * massKg - 2055.0
 
-    /** Índice de fuerza reactiva: altura (m) / tiempo de contacto (s). */
-    fun rsi(heightCm: Double, contactS: Double) = (heightCm / 100.0) / contactS
+    /**
+     * Índice de fuerza reactiva como en My Jump 2: tiempo de vuelo / tiempo de contacto (desde la versión 1.6.15).
+     * Antes era altura (m) / contacto (s); los saltos guardados se recalculan al leerlos (ver [Jump.fromJson]).
+     */
+    fun rsi(flightS: Double, contactS: Double) = flightS / contactS
 
     /** Porcentaje de aporte de los brazos: (CMJ brazos − CMJ) / CMJ × 100 */
     fun armIndex(cmj: Double, cmja: Double) = (cmja - cmj) / cmj * 100.0

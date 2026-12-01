@@ -86,7 +86,8 @@ class ProtocolActivity : BaseActivity() {
                 "Cajón al costado o detrás de la cruz, a 20–30 cm, y que no se mueva en toda la serie.",
                 "Dejarse caer dando un paso al frente, sin saltar hacia arriba desde el cajón.",
                 "Al tocar el piso, rebotar lo más rápido y alto posible; aterrizar sobre la cruz y quedarse quieto.",
-                "Si la tarjeta no muestra contacto y RSI, pulsa Revisar y marca el contacto a mano."
+                "Si la tarjeta no muestra contacto y RSI, pulsa Revisar y marca el contacto a mano.",
+                "RSI = tiempo de vuelo / tiempo de contacto, la misma fórmula que My Jump 2."
             )),
             "RJ" to ("Saltos repetidos" to listOf(
                 "Saltos continuos sobre la cruz, con contacto corto.",
@@ -101,7 +102,8 @@ class ProtocolActivity : BaseActivity() {
             "RJ105" to ("Test 10/5" to listOf(
                 "Dos saltos de preparación y luego 10 saltos seguidos, máxima altura con el menor contacto posible.",
                 "Manos en la cadera. Aterrizar siempre sobre la cruz.",
-                "El RSI 10/5 es la media de los 5 mejores saltos."
+                "El RSI 10/5 es la media de los 5 mejores saltos.",
+                "RSI = tiempo de vuelo / tiempo de contacto, la misma fórmula que My Jump 2."
             )),
             "POGO" to ("Pogo jumps" to listOf(
                 "Saltos seguidos solo con los tobillos: rodillas casi rectas y contacto muy corto.",

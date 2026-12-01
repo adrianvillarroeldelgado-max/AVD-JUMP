@@ -538,7 +538,7 @@ class AiCaptureActivity : BaseActivity() {
         } else {
             bigResult.text = fmt("%.1f cm", first.heightCm)
             val sb = StringBuilder(fmt("Vuelo %.0f ms · despegue %.2f m/s", first.flightS * 1000, Calc.takeoffVelocity(first.flightS)))
-            first.contactS?.let { sb.append(fmt(" · contacto %.0f ms · RSI %.2f", it * 1000, Calc.rsi(first.heightCm, it))) }
+            first.contactS?.let { sb.append(fmt(" · contacto %.0f ms · RSI %.2f", it * 1000, Calc.rsi(first.flightS, it))) }
             first.tttS?.let { sb.append(fmt("\nRSI modificado %.2f · tiempo hasta el despegue %.2f s", first.heightCm / 100.0 / it, it)) }
             detail.text = sb.toString()
         }
@@ -547,7 +547,7 @@ class AiCaptureActivity : BaseActivity() {
         // Resultado en voz alta y en grande.
         val big = bigResult.text.toString()
         val said = if (test.isRepeated) fmt("%d saltos, media ", reps.size) + Voice.num(this, reps.map { it.heightCm }.average()) + " centímetros"
-            else Voice.num(this, first.heightCm) + " centímetros" + (first.contactS?.let { ". RSI " + Voice.num(this, Calc.rsi(first.heightCm, it), 2) } ?: "")
+            else Voice.num(this, first.heightCm) + " centímetros" + (first.contactS?.let { ". RSI " + Voice.num(this, Calc.rsi(first.flightS, it), 2) } ?: "")
         Voice.say(this, "$athlete, $said" + if (flags.contains(Technique.MSG_KNEES)) ". Atención: rodillas flexionadas al aterrizar." else "")
         BigResult.show(rootFrame, athlete, big, detail.text.lineSequence().firstOrNull() ?: "",
             if (flags.isEmpty()) 0xFFFFFFFF.toInt() else 0xFFFFC04D.toInt())

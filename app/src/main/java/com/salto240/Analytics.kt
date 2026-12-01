@@ -237,6 +237,9 @@ object Analytics {
         return Triple(l, r, Calc.asymmetry(l, r))
     }
 
+    /** RSI con la fórmula altura (m) / contacto (s), para comparar con umbrales publicados con esa fórmula. */
+    fun heightRsi(j: Jump): Double = (j.rsi ?: 0.0) * Calc.G * (j.flightMs / 1000.0) / 8.0
+
     /** Último valor de RSI de una prueba de saltos repetidos (10/5 o pogo). */
     fun latestRsi(js: List<Jump>, t: TestType): Jump? = js.filter { it.test == t && it.rsi != null }.maxByOrNull { it.date }
 
@@ -293,7 +296,7 @@ object Analytics {
         latestRsi(js, TestType.RJ105)?.let { j ->
             val v = j.rsi!!
             out.add(when {
-                v < 1.5 -> Rec(Level.WATCH, "Test 10/5 (RSI ${f2(v)})", "Fuerza reactiva en saltos seguidos baja. Prioriza contactos cortos: pogo, saltos de tobillo y vallas bajas.")
+                heightRsi(j) < 1.5 -> Rec(Level.WATCH, "Test 10/5 (RSI ${f2(v)})", "Fuerza reactiva en saltos seguidos baja. Prioriza contactos cortos: pogo, saltos de tobillo y vallas bajas.")
                 else -> Rec(Level.GOOD, "Test 10/5 (RSI ${f2(v)})", "Buena capacidad reactiva en saltos seguidos.")
             })
         }
@@ -305,14 +308,18 @@ object Analytics {
         }
 
         // Fuerza reactiva (Drop Jump)
-        val rsi = js.filter { it.test == TestType.DJ }.mapNotNull { it.rsi }.maxOrNull()
-        if (rsi != null) {
+        // Se muestra el RSI vuelo/contacto (como My Jump 2); los umbrales de la literatura (1,0 / 1,5 / 2,0) son de
+        // altura/contacto, así que se comparan con ese valor del mismo salto: altura/contacto = RSI × g·vuelo/8.
+        val djBest = js.filter { it.test == TestType.DJ && it.rsi != null }.maxByOrNull { it.rsi!! }
+        val rsi = djBest?.rsi
+        if (djBest != null && rsi != null) {
+            val rh = heightRsi(djBest)
             out.add(when {
-                rsi < 1.0 -> Rec(Level.PRIORITY, "Fuerza reactiva (RSI ${f2(rsi)})",
+                rh < 1.0 -> Rec(Level.PRIORITY, "Fuerza reactiva (RSI ${f2(rsi)})",
                     "RSI bajo. Pliometría progresiva de contacto corto: saltos pogo, vallas bajas y drop jumps desde 20–30 cm buscando contactos menores de 250 ms. 2 sesiones por semana, 60–100 contactos.")
-                rsi < 1.5 -> Rec(Level.WATCH, "Fuerza reactiva (RSI ${f2(rsi)})",
+                rh < 1.5 -> Rec(Level.WATCH, "Fuerza reactiva (RSI ${f2(rsi)})",
                     "RSI moderado. Mantén pliometría de contacto corto y progresa la altura del cajón solo si el contacto sigue por debajo de 250 ms.")
-                rsi < 2.0 -> Rec(Level.GOOD, "Fuerza reactiva (RSI ${f2(rsi)})", "RSI bueno. Prueba otras alturas de cajón para encontrar la óptima.")
+                rh < 2.0 -> Rec(Level.GOOD, "Fuerza reactiva (RSI ${f2(rsi)})", "RSI bueno. Prueba otras alturas de cajón para encontrar la óptima.")
                 else -> Rec(Level.GOOD, "Fuerza reactiva (RSI ${f2(rsi)})", "RSI muy alto. Mantén el estímulo pliométrico y prioriza otras capacidades.")
             })
         } else {

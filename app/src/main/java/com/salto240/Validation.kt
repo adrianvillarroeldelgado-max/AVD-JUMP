@@ -158,7 +158,8 @@ object Validation {
     }
 
     /**
-     * Aplica la calibración del método al salto (una sola vez: marca extra["cal"]). Recalcula la potencia y el RSI.
+     * Aplica la calibración del método al salto (una sola vez: marca extra["cal"]). Recalcula la potencia y el RSI
+     * modificado. El RSI (vuelo / contacto) no depende de la altura y no cambia.
      * Los saltos repetidos no se corrigen (cada salto de la serie tiene su propia altura).
      */
     fun calibrate(ctx: Context, j: Jump): Jump {
@@ -169,9 +170,8 @@ object Validation {
         val h1 = (h * 10).roundToInt() / 10.0
         // Potencia de Sayers (depende de la altura); en el acelerómetro es la potencia pico medida y no se toca.
         val power = if (j.method == "acc") null else j.massKg?.let { if (j.powerW != null) Calc.sayersPower(h1, it) else null }
-        val rsi = j.contactMs?.takeIf { it > 0 && j.rsi != null }?.let { Calc.rsi(h1, it / 1000.0) }
         val rsiMod = j.tttMs?.takeIf { it > 0 }?.let { h1 / 100.0 / (it / 1000.0) }
-        return j.copy(heightCm = h1, powerW = power ?: j.powerW, rsi = rsi ?: j.rsi, rsiMod = rsiMod ?: j.rsiMod,
+        return j.copy(heightCm = h1, powerW = power ?: j.powerW, rsiMod = rsiMod ?: j.rsiMod,
             extra = j.extra + mapOf("hRaw" to raw, "cal" to 1.0))
     }
 

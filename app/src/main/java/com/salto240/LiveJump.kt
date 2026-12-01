@@ -177,7 +177,7 @@ object JumpCalc {
             val c = tc ?: return null
             if (c <= 0) return null
             tcMs = c * 1000
-            rsi = Calc.rsi(h, c)
+            rsi = Calc.rsi(tv, c)
             sb.append(f("Contacto %.0f ms · RSI %.2f\n", tcMs, rsi))
         }
         val power = mass?.let { Calc.sayersPower(h, it) }
@@ -208,7 +208,7 @@ object JumpCalc {
                  test: TestType = TestType.RJ): Jump? {
         if (flights.isEmpty()) return null
         val heights = flights.map { Calc.heightCm(it) }
-        val rsis = heights.drop(1).zip(contacts).map { (h, c) -> Calc.rsi(h, c) }
+        val rsis = flights.drop(1).zip(contacts).map { (f, c) -> Calc.rsi(f, c) }
         val meanH = heights.average()
         // Test 10/5: RSI = media de los 5 mejores saltos (Harper et al.); resto: media de la serie.
         val rsi = when {

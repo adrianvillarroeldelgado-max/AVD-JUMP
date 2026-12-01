@@ -574,7 +574,7 @@ class AnalysisActivity : BaseActivity() {
             if (contactFrames <= 0) { fail("El despegue debe estar después del contacto inicial."); return }
             val tc = contactFrames / capFps
             tcMs = tc * 1000
-            rsi = Calc.rsi(h, tc)
+            rsi = Calc.rsi(tv, tc)
             sb.append(stat("Tiempo contacto", fmt("%.0f ms (%s cuadros)", tcMs, frames(contactFrames))))
             sb.append(stat("RSI", fmt("%.2f", rsi)))
             if (tc > 0.25) sb.append("Contacto > 250 ms: rebote lento.\n")
@@ -648,7 +648,7 @@ class AnalysisActivity : BaseActivity() {
             if (i > 0) {
                 val tc = (to - evPos(2 * i - 1)) / capFps
                 contacts.add(tc * 1000)
-                val r = Calc.rsi(h, tc)
+                val r = Calc.rsi(tv, tc)
                 rsis.add(r)
                 tcTxt = fmt("%.0f", tc * 1000); rsiTxt = fmt("%.2f", r)
             }
